@@ -32,7 +32,7 @@
 
 Готовые установщики — в [Releases](https://github.com/Sk1lizz/kez-traning/releases):
 
-- **macOS** — `Kez Trainer-1.0.0-arm64.dmg` (Apple Silicon)
+- **macOS** — `Kez Trainer-1.0.0-universal.dmg` (Intel + Apple Silicon)
 - **Windows** — `Kez Trainer-Setup-1.0.0.exe`
 - **Linux** — `Kez Trainer-1.0.0-x86_64.AppImage`
 
