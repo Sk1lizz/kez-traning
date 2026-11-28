@@ -1132,7 +1132,8 @@ function recordAction(key, stance) {
   for (const combo of COMBOS) {
     if (combo.req.aghs && !state.aghs) continue;
     if (combo.req.shard && !state.shard) continue;
-    if ((state.recentCombos[combo.id] || 0) > t - 6000) continue;
+    const lastDetected = state.recentCombos[combo.id];
+    if (lastDetected && lastDetected > t - 6000) continue;
     const steps = combo.steps;
     const buf = state.actionBuffer;
     if (buf.length < steps.length) continue;
