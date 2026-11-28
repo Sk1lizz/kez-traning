@@ -435,8 +435,9 @@ let AR = null; // {w,h}
 
 function resizeArena() {
   AR = { w: arena.clientWidth, h: arena.clientHeight };
-  const dpr = window.devicePixelRatio || 1;
-  canvas.width = AR.w * dpr; canvas.height = AR.h * dpr;
+  const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+  canvas.width = Math.max(1, Math.round(AR.w * dpr));
+  canvas.height = Math.max(1, Math.round(AR.h * dpr));
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 }
 window.addEventListener('resize', () => { if (state.tab === 'sandbox') resizeArena(); });
@@ -456,6 +457,7 @@ function dummyPos() {
 const FX = { parts: [], rings: [], texts: [], arcs: [], lines: [] };
 
 function spawnParticles(x, y, n, color, spread = 120, life = 800) {
+  if (FX.parts.length > 240) return;
   for (let i = 0; i < n; i++) {
     const a = Math.random() * Math.PI * 2;
     const sp = 40 + Math.random() * spread;
@@ -463,15 +465,19 @@ function spawnParticles(x, y, n, color, spread = 120, life = 800) {
   }
 }
 function ringFx(x, y, maxR, color, width = 3, dur = 700) {
+  if (FX.rings.length > 12) return;
   FX.rings.push({ x, y, r: 8, maxR, color, width, life: dur, max: dur });
 }
 function textFx(x, y, txt, color, size = 16) {
+  if (FX.texts.length > 24) return;
   FX.texts.push({ x, y, txt, color, size, life: 1100, max: 1100 });
 }
 function arcFx(x, y, angle, len, color, dur = 300) {
+  if (FX.arcs.length > 24) return;
   FX.arcs.push({ x, y, angle, len, color, life: dur, max: dur });
 }
 function lineFx(x1, y1, x2, y2, color, dur = 500) {
+  if (FX.lines.length > 12) return;
   FX.lines.push({ x1, y1, x2, y2, color, life: dur, max: dur });
 }
 function shake() { arena.classList.remove('shake'); void arena.offsetWidth; arena.classList.add('shake'); }
@@ -480,6 +486,7 @@ let lastTick = now();
 let lastFrameAt = 0;
 function fxLoop(t) {
   const dt = t - lastTick; lastTick = t;
+  if (state.tab !== 'sandbox') return scheduleFrame();
   if (!AR) return scheduleFrame();
   const { w, h } = AR;
   ctx.clearRect(0, 0, w, h);
@@ -503,8 +510,7 @@ function fxLoop(t) {
     ctx.arc(p.x, p.y, 64, -0.9, 0.9);
     ctx.strokeStyle = `rgba(143,240,232,${0.5 + a * 0.4})`;
     ctx.lineWidth = 7;
-    ctx.shadowColor = 'rgba(70,200,192,.8)'; ctx.shadowBlur = 14;
-    ctx.stroke(); ctx.shadowBlur = 0;
+    ctx.stroke();
     ctx.beginPath();
     ctx.arc(p.x, p.y, 78, -0.6, 0.6);
     ctx.strokeStyle = `rgba(143,240,232,${0.3 * a + 0.15})`;
@@ -527,11 +533,18 @@ function fxLoop(t) {
     ctx.translate(a.x, a.y); ctx.rotate(a.angle);
     ctx.globalAlpha = 1 - k;
     ctx.strokeStyle = a.color;
-    ctx.lineWidth = 5 + (1 - k) * 4;
     ctx.lineCap = 'round';
-    ctx.shadowColor = a.color; ctx.shadowBlur = 12;
+    /* слоистый «глоу» без shadowBlur */
+    ctx.lineWidth = 11 * (1 - k) + 2;
+    ctx.globalAlpha = (1 - k) * 0.18;
     ctx.beginPath(); ctx.arc(0, 0, a.len, -0.5 - k * 0.7, -0.15 - k * 0.7); ctx.stroke();
-    ctx.shadowBlur = 0; ctx.globalAlpha = 1;
+    ctx.globalAlpha = (1 - k) * 0.4;
+    ctx.lineWidth = 7 * (1 - k) + 2;
+    ctx.beginPath(); ctx.arc(0, 0, a.len, -0.5 - k * 0.7, -0.15 - k * 0.7); ctx.stroke();
+    ctx.globalAlpha = 1 - k;
+    ctx.lineWidth = 3.5 * (1 - k) + 1.5;
+    ctx.beginPath(); ctx.arc(0, 0, a.len, -0.5 - k * 0.7, -0.15 - k * 0.7); ctx.stroke();
+    ctx.globalAlpha = 1;
     ctx.restore();
   }
 
@@ -563,9 +576,12 @@ function fxLoop(t) {
     ctx.globalAlpha = a;
     ctx.font = `800 ${t.size}px 'Russo One', sans-serif`;
     ctx.fillStyle = t.color;
-    ctx.shadowColor = 'rgba(0,0,0,.9)'; ctx.shadowBlur = 6;
+    /* тень без shadowBlur: тёмная копия со сдвигом */
+    ctx.fillStyle = 'rgba(0,0,0,.85)';
+    ctx.fillText(t.txt, t.x - ctx.measureText(t.txt).width / 2 + 1.5, t.y + 1.5);
+    ctx.fillStyle = t.color;
     ctx.fillText(t.txt, t.x - ctx.measureText(t.txt).width / 2, t.y);
-    ctx.shadowBlur = 0; ctx.globalAlpha = 1;
+    ctx.globalAlpha = 1;
   }
 
   FX.parts = FX.parts.filter(p => p.life > 0);
@@ -582,8 +598,8 @@ function scheduleFrame() {
 requestAnimationFrame(t => fxLoop(t));
 /* фолбэк: если rAF затроттлен (фоновая вкладка), рисуем по интервалу */
 setInterval(() => {
-  if (now() - lastFrameAt > 120) fxLoop(now());
-}, 90);
+  if (now() - lastFrameAt > 200) fxLoop(now());
+}, 200);
 
 /* ── баффы/дебаффы ── */
 const BUFF_DEFS = {
@@ -620,10 +636,18 @@ function hasBuff(target, id) {
   const list = target === 'hero' ? state.heroBuffs : state.dummyBuffs;
   return list.some(b => b.id === id);
 }
+let lastBuffsSig = '';
 function renderBuffs() {
   const t = now();
   state.heroBuffs = state.heroBuffs.filter(b => b.until > t);
   state.dummyBuffs = state.dummyBuffs.filter(b => b.until > t);
+  const sig = JSON.stringify([
+    state.heroBuffs.map(b => [b.id, b.until === Infinity ? 0 : Math.ceil((b.until - t) / 1000)]),
+    state.dummyBuffs.map(b => [b.id, b.until === Infinity ? 0 : Math.ceil((b.until - t) / 1000)]),
+    state.bleed.length
+  ]);
+  if (sig === lastBuffsSig) return;
+  lastBuffsSig = sig;
   const hb = $('#heroBuffs');
   hb.innerHTML = state.heroBuffs.map(b => {
     const d = BUFF_DEFS[b.id];
@@ -1008,7 +1032,7 @@ function interruptChannel(reason) {
 function dummyTick(t) {
   if (state.dummyDead) return;
   if (state.dummyState === 'idle') {
-    state.dummyTimer -= 100;
+    state.dummyTimer -= 200;
     if (state.dummyTimer <= 0) {
       const roll = Math.random();
       if (roll < 0.45) {
@@ -1030,7 +1054,7 @@ function dummyTick(t) {
       }
     }
   } else if (state.dummyState === 'windup') {
-    state.dummyTimer -= 100;
+    state.dummyTimer -= 200;
     if (state.dummyTimer <= 0) {
       state.dummyState = 'idle';
       state.dummyTimer = 2200 + Math.random() * 1800;
@@ -1056,7 +1080,7 @@ function dummyTick(t) {
       updateBars();
     }
   } else if (state.dummyState === 'channel') {
-    state.dummyTimer -= 100;
+    state.dummyTimer -= 200;
     if (state.dummyTimer <= 0) {
       state.dummyState = 'idle';
       state.dummyTimer = 2600 + Math.random() * 2000;
@@ -1069,7 +1093,7 @@ function dummyTick(t) {
       updateBars();
     }
   } else if (state.dummyState === 'attack') {
-    state.dummyTimer -= 100;
+    state.dummyTimer -= 200;
     if (state.dummyTimer <= 0) {
       state.dummyState = 'idle';
       state.dummyTimer = 2200 + Math.random() * 1600;
@@ -1156,10 +1180,12 @@ function renderSkillbar() {
     if (!btn) return;
     btn.addEventListener('click', () => handleKeyPress(btn.dataset.key, 'click'));
   });
+  for (const k in lastCdShown) delete lastCdShown[k];
   updateSkillbarCds();
   updateStanceUI();
 }
 
+const lastCdShown = {};
 function updateSkillbarCds() {
   const t = now();
   const abil = ABIL[state.stance];
@@ -1168,20 +1194,18 @@ function updateSkillbarCds() {
     const btn = document.getElementById('sb-' + slot.toLowerCase());
     if (!btn) continue;
     const cdLeft = state.cds[slot] - t;
-    let overlay = btn.querySelector('.cd-overlay');
     const disabled = state.mana < a.mn || cdLeft > 0 ||
       (slot === 'E' && state.stance === 'katana' && !state.shard);
+    const secs = cdLeft > 0 ? Math.ceil(cdLeft / 1000) : -1;
+    const key = slot;
+    if (lastCdShown[key] && lastCdShown[key].secs === secs && lastCdShown[key].disabled === disabled) continue;
+    lastCdShown[key] = { secs, disabled };
     btn.classList.toggle('disabled', disabled);
-    if (cdLeft > 0) {
-      if (!overlay) { overlay = document.createElement('div'); overlay.className = 'cd-overlay'; btn.appendChild(overlay); }
-      overlay.textContent = Math.ceil(cdLeft / 1000);
+    const overlay = btn.querySelector('.cd-overlay');
+    if (secs > 0) {
+      if (!overlay) { const o = document.createElement('div'); o.className = 'cd-overlay'; btn.appendChild(o); o.textContent = secs; }
+      else overlay.textContent = secs;
     } else if (overlay) overlay.remove();
-  }
-  /* блокировка маны визуально */
-  for (const [slot, a] of Object.entries(mapping)) {
-    const btn = document.getElementById('sb-' + slot.toLowerCase());
-    if (!btn) continue;
-    if (state.mana < a.mn) btn.classList.add('disabled');
   }
 }
 
@@ -1286,14 +1310,16 @@ function resetArena() {
 $('#resetArena').addEventListener('click', () => { resetArena(); toast('Арена сброшена', 'sys'); });
 
 /* ── тик песочницы ── */
+let lastBleedAt = 0;
 setInterval(() => {
   if (state.tab !== 'sandbox') return;
   const t = now();
   /* реген */
-  state.mana = Math.min(state.maxMana, state.mana + 0.32);
-  state.hp = Math.min(state.maxHp, state.hp + 0.08);
+  state.mana = Math.min(state.maxMana, state.mana + 0.64);
+  state.hp = Math.min(state.maxHp, state.hp + 0.16);
   /* кровотечение: тик раз в секунду */
-  if (!state.dummyDead && state.bleed.length) {
+  if (!state.dummyDead && state.bleed.length && t - lastBleedAt > 1000) {
+    lastBleedAt = t;
     const dps = state.bleed.reduce((s, b) => s + b.dps, 0);
     if (dps > 0) {
       state.dummyHp = Math.max(0, state.dummyHp - dps);
@@ -1304,12 +1330,11 @@ setInterval(() => {
     if (state.dummyHp <= 0 && !state.dummyDead) dummyDeath();
     updateBars();
   }
-  /* метка-стан расходуется следующей атакой — уже в consumeMark */
   dummyTick(t);
   renderBuffs();
   updateBars();
   updateSkillbarCds();
-}, 100);
+}, 200);
 
 /* ═══════════════ ПРОКАСТЫ ═══════════════ */
 

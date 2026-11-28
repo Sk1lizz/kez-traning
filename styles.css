@@ -37,7 +37,6 @@ kbd{
 .ember{
   position:absolute;bottom:-30px;width:5px;height:5px;border-radius:50%;
   background:radial-gradient(circle,#ffd9a0,#e6b45c 60%,transparent);
-  filter:drop-shadow(0 0 6px rgba(230,180,92,.8));
   animation:rise linear infinite; opacity:0;
 }
 .e1{left:12%;animation-duration:11s;animation-delay:0s}
@@ -112,7 +111,6 @@ main{position:relative;z-index:1;max-width:1180px;margin:0 auto;padding:26px 22p
 
 .panel{
   background:var(--panel);border:1px solid var(--border);border-radius:var(--r-lg);
-  backdrop-filter:blur(8px);
 }
 .chip{
   display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;
@@ -184,11 +182,11 @@ main{position:relative;z-index:1;max-width:1180px;margin:0 auto;padding:26px 22p
 .ability-card.neutral{border-left:3px solid var(--gold)}
 .ability-card::before{
   content:'';position:absolute;top:-70px;right:-70px;width:200px;height:200px;border-radius:50%;
-  filter:blur(50px);opacity:.13;pointer-events:none;
+  opacity:.8;pointer-events:none;
 }
-.ability-card.katana::before{background:var(--katana)}
-.ability-card.sai::before{background:var(--sai)}
-.ability-card.neutral::before{background:var(--gold)}
+.ability-card.katana::before{background:radial-gradient(circle,rgba(224,82,82,.28),transparent 65%)}
+.ability-card.sai::before{background:radial-gradient(circle,rgba(70,200,192,.28),transparent 65%)}
+.ability-card.neutral::before{background:radial-gradient(circle,rgba(230,180,92,.28),transparent 65%)}
 
 .ab-head{display:flex;align-items:center;gap:14px}
 .ab-icon{width:58px;height:58px;flex:none;border-radius:14px;padding:6px;background:rgba(0,0,0,.35);border:1px solid var(--border-2)}
@@ -237,7 +235,7 @@ main{position:relative;z-index:1;max-width:1180px;margin:0 auto;padding:26px 22p
 .innate-card{margin-top:18px;padding:22px;position:relative;overflow:hidden}
 .innate-card::before{
   content:'';position:absolute;top:-90px;left:-60px;width:260px;height:260px;border-radius:50%;
-  background:var(--gold);filter:blur(80px);opacity:.12;
+  background:radial-gradient(circle,rgba(230,180,92,.22),transparent 65%);
 }
 .mech-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;margin-top:18px}
 .mech-card{padding:20px;display:flex;flex-direction:column;gap:10px}
@@ -358,7 +356,7 @@ main{position:relative;z-index:1;max-width:1180px;margin:0 auto;padding:26px 22p
 .buff{
   display:flex;align-items:center;gap:5px;font-size:10px;font-weight:800;color:#fff;
   background:rgba(0,0,0,.6);border:1px solid var(--border-2);border-radius:8px;padding:3px 7px;
-  animation:buffIn .3s ease;backdrop-filter:blur(4px);
+  animation:buffIn .3s ease;
 }
 .buff svg{width:13px;height:13px}
 .buff.katana{border-color:rgba(224,82,82,.6);color:var(--katana-2)}
@@ -373,7 +371,7 @@ main{position:relative;z-index:1;max-width:1180px;margin:0 auto;padding:26px 22p
 }
 .stance-badge{
   display:flex;align-items:center;gap:9px;padding:8px 16px;border-radius:999px;
-  background:rgba(8,11,18,.75);border:1px solid var(--border-2);backdrop-filter:blur(8px);
+  background:rgba(8,11,18,.75);border:1px solid var(--border-2);
 }
 .stance-badge b{font-family:var(--font-disp);font-size:14px;letter-spacing:2px}
 .stance-badge.katana b{color:var(--katana-2)}
@@ -388,7 +386,7 @@ main{position:relative;z-index:1;max-width:1180px;margin:0 auto;padding:26px 22p
 }
 .log-line{
   font-size:11.5px;color:#cdd6e4;background:rgba(8,11,18,.72);border-left:2px solid var(--gold);
-  border-radius:6px;padding:4px 10px;animation:logIn .25s ease;backdrop-filter:blur(6px);
+  border-radius:6px;padding:4px 10px;animation:logIn .25s ease;
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
 }
 .log-line.katana{border-color:var(--katana)}
@@ -564,7 +562,7 @@ main{position:relative;z-index:1;max-width:1180px;margin:0 auto;padding:26px 22p
 .toast{
   font-size:13px;font-weight:700;color:var(--text);background:rgba(14,18,28,.92);
   border:1px solid var(--border-2);border-left:3px solid var(--gold);border-radius:10px;
-  padding:11px 16px;box-shadow:0 10px 30px rgba(0,0,0,.5);backdrop-filter:blur(8px);
+  padding:11px 16px;box-shadow:0 10px 30px rgba(0,0,0,.5);
   animation:toastIn .3s ease;max-width:300px;
 }
 .toast.katana{border-left-color:var(--katana)}
