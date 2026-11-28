@@ -1,0 +1,59 @@
+{
+  "name": "kez-trainer",
+  "productName": "Kez Trainer",
+  "version": "1.0.0",
+  "description": "Тренажёр прокастов на Kez из Dota 2: обучение способностям и стойкам, песочница с реальными механиками, прокасты и тест. С Аганимом и без.",
+  "author": "Sk1lizz",
+  "license": "MIT",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist:mac": "electron-builder --mac dmg --publish never",
+    "dist:win": "electron-builder --win nsis --publish never",
+    "dist:linux": "electron-builder --linux AppImage --publish never",
+    "dist:all": "electron-builder --mac dmg --win nsis --linux AppImage --publish never"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Sk1lizz/kez-traning.git"
+  },
+  "build": {
+    "appId": "com.sk1lizz.keztrainer",
+    "productName": "Kez Trainer",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "index.html",
+      "styles.css",
+      "app.js",
+      "main.js",
+      "assets/**/*"
+    ],
+    "mac": {
+      "target": ["dmg"],
+      "category": "public.app-category.games",
+      "icon": "build/icon.png"
+    },
+    "win": {
+      "target": ["nsis"],
+      "icon": "build/icon.png"
+    },
+    "linux": {
+      "target": ["AppImage"],
+      "icon": "build/icon.png",
+      "category": "Game"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "artifactName": "${productName}-Setup-${version}.${ext}"
+    },
+    "dmg": {
+      "artifactName": "${productName}-${version}-${arch}.${ext}"
+    },
+    "appImage": {
+      "artifactName": "${productName}-${version}-${arch}.${ext}"
+    }
+  }
+}
